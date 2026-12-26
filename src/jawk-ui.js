@@ -7,9 +7,7 @@ export function loadingStep(){count++;setProgress(Math.min(.85,count*.42))}
 function setProgress(value){const node=byId("jawk-loading-cover");if(node){node.style.setProperty("--load",(value*100)+"%");node.setAttribute("aria-valuenow",String(Math.round(value*100)));}}
 export async function loadingDone(){const image=byId("jawk-loading-cover")?.querySelector("img");if(image?.decode)await image.decode().catch(()=>{});setProgress(1);await new Promise(resolve=>{let id=setTimeout(resolve,130);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(id);resolve()}))})}
 function update(){if(!button)return;const full=!!(document.fullscreenElement||document.webkitFullscreenElement);button.setAttribute("aria-pressed",String(full));button.textContent=full?"⊡":"⛶";button.title=full?"Exit fullscreen (O)":"Fullscreen (O)";
- const hud=byId("hud"),top=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--banner-height"))||0;
- const rect=hud&&!hud.hidden?hud.getBoundingClientRect():null;
- button.style.top=rect&&rect.top<innerHeight/3?Math.max(top+8,rect.bottom+6)+"px":"calc(max(8px,env(safe-area-inset-top)) + "+top+"px)";
+ button.style.top="max(8px,env(safe-area-inset-top))";
 }
 async function fullscreen(){if(native)return;try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen?.()??document.webkitExitFullscreen?.());return}
  const root=document.documentElement,request=root.requestFullscreen||root.webkitRequestFullscreen;

@@ -5,7 +5,7 @@ function plan(r){const p=r.p,root=r.idx(p.x,p.z),seen=new Map([[root,null]]),q=[
   const gain=fillPlan(r.w,r.h,r.grid,line,r.enemies).length,route=[];for(let at=k;seen.get(at)!==null;at=seen.get(at))route.unshift(at);const score=gain/(route.length+line.length+5);if(!best||score>best.score)best={score,route:[...route,...line,r.idx(x,z)]};}}
  return best?.route||[];
 }
-for(let i=0;i<TOTAL;i++)test("stage "+(i+1)+" captures target using real paths and obstacle movement",()=>{let r=new Run(i),route=[],n=0,oldDamage=0;while(r.status!=="won"&&n++<(r.level.limit+100)*60){if(r.status==="lost"){if(!r.continueRun())break;route=[]}if(r.damage!==oldDamage){oldDamage=r.damage;route=[]}
+for(const i of [...Array.from({length:TOTAL},(_,i)=>i),...Array.from({length:50},(_,i)=>i+30),99,149,249,499,999,9999,999999])test("stage "+(i+1)+" captures target using real paths and obstacle movement",()=>{let r=new Run(i),route=[],n=0,oldDamage=0;while(r.status!=="won"&&n++<(r.level.limit+100)*60){if(r.status==="lost"){if(i>=TOTAL||!r.continueRun())break;route=[]}if(r.damage!==oldDamage){oldDamage=r.damage;route=[]}
  if(r.ready){if(!route.length){if(r.trail.length){let x=r.p.x,z=r.p.z;const d=DIRS.find(([dx,dz])=>r.valid(x+dx,z+dz)&&r.grid[r.idx(x+dx,z+dz)]);if(d)route=[r.idx(x+d[0],z+d[1])]}else route=plan(r)}
   if(route.length){const j=route[0],x=j%r.w,z=Math.floor(j/r.w),dx=x-r.p.x,dz=z-r.p.z;if(Math.abs(dx)+Math.abs(dz)!==1){route=[];r.step(1/60,{});continue}
     if(!r.grid[j]&&r.power&&r.freeze<=0&&r.enemies.some(e=>Math.hypot(e.x-r.p.x,e.z-r.p.z)<3.5))r.boost();

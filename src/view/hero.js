@@ -2,7 +2,7 @@
 import { T } from "./core.js";
 import { clay } from "./clay.js";
 import { head, model, skinned } from "./models.js";
-import { OUTFITS } from "../config.js";
+import { OUTFITS,DYES } from "../config.js";
 import { sin, cos, abs, max, min, clamp, PI, TAU, smooth, mix } from "../sim/util.js";
 
 const E = new T.Euler(), QT = new T.Quaternion(), HEAD = { s: 0.45, p: [0.012, -0.262, 0.085] };
@@ -30,10 +30,14 @@ export class Hero {
     this.t = 0; this.phase = 0; this.yaw = 1; this.spin = 0; this.grow = [1, 1]; this.blink = 2;
     this.wear(outfit);
   }
-  wear(id) {
-    const o = OUTFITS.find((x) => x.id === id) || OUTFITS[0]; if (this.outfit === o.id) return; this.outfit = o.id;
-    o.c.forEach((c, i) => this.mat.userData.uni.uSlot.value[i + 1].set(c));
-    if (this.hat) this.skull.remove(this.hat); this.hat = model("hat_" + o.hat, this.mat); this.skull.add(this.hat); this.pipe.visible = o.hat !== "helmet";
+  wear(look) {
+    const id=typeof look==="string"?look:look?.skin;
+    const dye=DYES.find(x=>x.id===String(look?.dye))?.c||"";
+    const o=OUTFITS.find(x=>x.id===id)||OUTFITS[0], key=o.id+"|"+dye;
+    if(this.outfit===key)return; this.outfit=key;
+    o.c.forEach((c,i)=>this.mat.userData.uni.uSlot.value[i+1].set(i===0&&dye?dye:c));
+    if(this.hatName!==o.hat){if(this.hat)this.skull.remove(this.hat);this.hat=model("hat_"+o.hat,this.mat);this.hatName=o.hat;this.skull.add(this.hat)}
+    this.pipe.visible=o.hat!=="helmet";
   }
   /** Joint target: Euler for shoulders, hips, spine; a single bend angle for elbows and knees. */
   set(b, x = 0, y = 0, z = 0) { this.pose[b].setFromEuler(E.set(x, y, z)); }
